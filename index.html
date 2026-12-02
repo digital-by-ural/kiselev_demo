@@ -166,7 +166,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return
 let S=load()||fresh();
 function save(){S.v=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}bc&&bc.postMessage({t:'s'});draw()}
 function mutate(fn){S=load()||S;fn(S);save()}
-if(!load())save();
+if(!load()){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}} /* без draw(): view и lastSig ещё не объявлены */
 function reload(){S=load()||S;draw()}
 bc&&(bc.onmessage=e=>{
   if(e.data.t==='s')reload();
@@ -350,10 +350,10 @@ function tick(){
 
 /* ---------- confetti ---------- */
 let cRun=false,parts=[];
-function stopConf(){cRun=false;const c=$('#conf');c.getContext('2d').clearRect(0,0,c.width,c.height)}
+function stopConf(){cRun=false;const c=$('#conf'),x=c.getContext&&c.getContext('2d');if(x)x.clearRect(0,0,c.width,c.height)}
 function confetti(){
   if(cRun)return;cRun=true;
-  const c=$('#conf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const c=$('#conf'),x=c.getContext&&c.getContext('2d');if(!x){cRun=false;return}c.width=innerWidth;c.height=innerHeight;
   const cols=['#0D9488','#D97706','#4F46E5','#E11D48','#FBBF24','#fff'];
   parts=Array.from({length:220},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,w:6+Math.random()*8,h:10+Math.random()*10,vy:2+Math.random()*4,vx:-1.5+Math.random()*3,r:Math.random()*6,vr:-.2+Math.random()*.4,c:cols[Math.floor(Math.random()*cols.length)]}));
   const t0=Date.now();
